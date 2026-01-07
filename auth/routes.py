@@ -1,4 +1,5 @@
 from time import time
+from uuid import uuid4
 
 from fastapi import APIRouter, Response, HTTPException
 
@@ -38,8 +39,8 @@ async def login(request: LoginRequest, response: Response, db_client: DBClient) 
 @router.post("/signup")
 async def signup(request: SignupRequest, response: Response, db_client: DBClient) -> MessageResponse:
     if request.password != request.password_confirm:
-        return Response(
-            content=MessageResponse(message="Password does not match confirmation"),
+        raise HTTPException(
+            detail="Password does not match confirmation",
             status_code=400,
         )
 
@@ -47,9 +48,14 @@ async def signup(request: SignupRequest, response: Response, db_client: DBClient
 
     db = db_client[settings.MONGO_DATABASE]
     collection = db["users"]
+
+    if await collection.count_documents({"email": request.email}) > 0:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
     await collection.insert_one(User(
         email=request.email,
         hashed_password=hashed_password,
+        uid=uuid4(),
         is_active=True,
         created_at=int(time()),
         updated_at=int(time()),

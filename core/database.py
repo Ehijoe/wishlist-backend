@@ -8,7 +8,11 @@ from settings import settings
 
 
 def get_db_client() -> AsyncMongoClient:
-    client = AsyncMongoClient(settings.MONGO_CONNECTION_URI, server_api=ServerApi("1"))
+    client = AsyncMongoClient(
+        settings.MONGO_CONNECTION_URI,
+        server_api=ServerApi("1"),
+        uuidrepresentation="standard",
+    )
     return client
 
 DBClient = Annotated[AsyncMongoClient, Depends(get_db_client)]

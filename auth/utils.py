@@ -1,3 +1,5 @@
+from typing import Optional
+
 import jwt
 
 from passlib.context import CryptContext
@@ -25,3 +27,16 @@ def generate_jwt(email: str) -> str:
         key=settings.JWT_SECRET,
         algorithm=settings.JWT_ALGORITHM,
     )
+
+
+def decode_jwt(auth_token: str) -> Optional[str]:
+    try:
+        payload = jwt.decode(
+            jwt=auth_token,
+            key=settings.JWT_SECRET,
+            verify=True,
+            algorithms=[settings.JWT_ALGORITHM],
+        )
+    except jwt.DecodeError:
+        return None
+    return payload.get("email")

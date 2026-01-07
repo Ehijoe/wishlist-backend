@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
 
+    FRONTEND_URL: str
+    ENVIRONMENT: str
+
     model_config = SettingsConfigDict(
         env_file='.env',
         env_file_encoding='utf-8',
